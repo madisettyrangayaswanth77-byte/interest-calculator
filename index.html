@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Simple & Compound Interest Calculator</title>
+  <title>Vaddi Calculator (Simple & Compound)</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 16px; }
@@ -26,29 +26,29 @@
 </head>
 <body>
   <div class="app">
-    <h1>Interest Calculator</h1>
+    <h1>Vaddi Calculator</h1>
 
     <div class="tabs">
-      <button class="tab active" onclick="setMode('simple', this)">Simple Interest</button>
-      <button class="tab" onclick="setMode('compound', this)">Compound Interest</button>
+      <button class="tab active" onclick="setMode('simple', this)">Simple Vaddi</button>
+      <button class="tab" onclick="setMode('compound', this)">Compound Vaddi</button>
     </div>
 
     <label>Principal Amount (₹)</label>
-    <input type="number" id="principal" placeholder="e.g. 50000" value="50000" oninput="calculate()" />
+    <input type="number" id="principal" placeholder="Enter amount in ₹" oninput="calculate()" />
 
-    <label>Annual Interest Rate (%)</label>
-    <input type="number" id="rate" step="0.01" placeholder="e.g. 10" value="10" oninput="calculate()" />
+    <label>Vaddi Rate (₹ per ₹100 per month)</label>
+    <input type="number" id="rate" step="any" placeholder="Enter any rupees (e.g. 1.5, 2, 3)" oninput="calculate()" />
 
     <div class="row">
       <div>
         <label>Time Period</label>
-        <input type="number" id="time" step="0.1" placeholder="e.g. 2" value="2" oninput="calculate()" />
+        <input type="number" id="time" step="any" placeholder="Enter duration" oninput="calculate()" />
       </div>
       <div>
         <label>Unit</label>
         <select id="timeUnit" onchange="calculate()">
-          <option value="years" selected>Years</option>
-          <option value="months">Months</option>
+          <option value="months" selected>Months</option>
+          <option value="years">Years</option>
           <option value="days">Days</option>
         </select>
       </div>
@@ -57,19 +57,20 @@
     <div id="compBox" style="display:none;">
       <label>Compounding Frequency</label>
       <select id="frequency" onchange="calculate()">
-        <option value="1">Yearly (1/yr)</option>
-        <option value="2">Half-Yearly (2/yr)</option>
-        <option value="4">Quarterly (4/yr)</option>
-        <option value="12">Monthly (12/yr)</option>
+        <option value="1">Yearly (Every 12 Months)</option>
+        <option value="2">Half-Yearly (Every 6 Months)</option>
+        <option value="4">Quarterly (Every 3 Months)</option>
+        <option value="12">Monthly (Every Month)</option>
       </select>
     </div>
 
     <button class="btn" onclick="calculate()">Calculate</button>
 
     <div class="result">
-      <div class="res-row"><span>Principal Amount</span><span id="outP">₹50,000</span></div>
-      <div class="res-row"><span>Total Interest</span><span id="outI">₹10,000</span></div>
-      <div class="res-row"><span>Total Amount</span><span id="outT">₹60,000</span></div>
+      <div class="res-row"><span>Principal Amount</span><span id="outP">₹0</span></div>
+      <div class="res-row"><span>Monthly Interest</span><span id="outM">₹0</span></div>
+      <div class="res-row"><span>Total Interest</span><span id="outI">₹0</span></div>
+      <div class="res-row"><span>Total Amount</span><span id="outT">₹0</span></div>
     </div>
   </div>
 
@@ -90,29 +91,32 @@
 
     function calculate() {
       const P = parseFloat(document.getElementById('principal').value) || 0;
-      const R = parseFloat(document.getElementById('rate').value) || 0;
+      const vaddiRupees = parseFloat(document.getElementById('rate').value) || 0;
       const rawT = parseFloat(document.getElementById('time').value) || 0;
       const unit = document.getElementById('timeUnit').value;
 
-      let years = rawT;
-      if (unit === 'months') years = rawT / 12;
-      if (unit === 'days') years = rawT / 365;
+      let months = rawT;
+      if (unit === 'years') months = rawT * 12;
+      if (unit === 'days') months = rawT / 30;
 
-      let interest = 0;
+      const years = months / 12;
+      const annualRatePercent = vaddiRupees * 12;
+      const monthlyInterest = (P / 100) * vaddiRupees;
+
+      let totalInterest = 0;
       if (mode === 'simple') {
-        interest = (P * R * years) / 100;
+        totalInterest = monthlyInterest * months;
       } else {
         const n = parseInt(document.getElementById('frequency').value);
-        const amount = P * Math.pow(1 + (R / 100) / n, n * years);
-        interest = amount - P;
+        const amount = P * Math.pow(1 + (annualRatePercent / 100) / n, n * years);
+        totalInterest = amount - P;
       }
 
       document.getElementById('outP').innerText = formatINR(P);
-      document.getElementById('outI').innerText = formatINR(interest);
-      document.getElementById('outT').innerText = formatINR(P + interest);
+      document.getElementById('outM').innerText = formatINR(monthlyInterest);
+      document.getElementById('outI').innerText = formatINR(totalInterest);
+      document.getElementById('outT').innerText = formatINR(P + totalInterest);
     }
-
-    calculate();
   </script>
 </body>
 </html>
